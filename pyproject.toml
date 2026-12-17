@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-router-bench"
+version = "0.1.0"
+description = "A small, reproducible benchmark for lightweight decision models as routers and guardrails in multi-agent systems."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = []
+
+[project.optional-dependencies]
+data = ["pyarrow>=15"]
+
+[project.scripts]
+agent-router-bench = "agent_router_bench.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["agent_router_bench"]

@@ -1,0 +1,29 @@
+# Nemotron 3.5 Decision 8B on vLLM. Flags follow NVIDIA's model card (2026-12-15).
+# Not run by this repository's author yet: see docs/serving.md.
+services:
+  decision:
+    image: vllm/vllm-openai:nemotron-3.5-decision-8b
+    command:
+      - nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16
+      - --host=0.0.0.0
+      - --port=8000
+      - --dtype=bfloat16
+      - --max-model-len=32768
+      - --max-num-batched-tokens=32768
+    environment:
+      # Same scores at any batch size. Costs some throughput; drop it in production if you can.
+      VLLM_BATCH_INVARIANT: "1"
+    ports:
+      - "127.0.0.1:8000:8000" # local only: the server has no authentication by default
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+    shm_size: 1g
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+volumes:
+  hf-cache:
