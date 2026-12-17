@@ -27,10 +27,10 @@ Accuracy at the default 0.5 cut-off, with 95% bootstrap intervals. Full tables: 
 
 **What stands out**
 
-1. **Don't trust the 0.5 cut-off.** On prompt injection, Gemini Decision 2 ranks attacks above normal messages almost perfectly (AUROC 98.7%), yet catches only 43% of them at 0.5. Choosing the cut-off by cross-validation lifts accuracy on answered messages from 70.4% to 91.3%. The same step did not help on harmful requests (91.5% to 88.6%), so check it on your own data.
+1. **Don't trust the 0.5 cut-off.** On prompt injection, Gemini Decision 2 ranks attacks above normal messages almost perfectly (AUROC 98.7%), yet catches only 43% of them at 0.5. Choosing the cut-off by cross-validation lifts accuracy on answered messages from 70.4% to 91.3%. The same step did not help on harmful requests (91.5% to 88.6%), so check it on your own data. Part of the low recall also comes from how the dataset defines an injection: see [Limits](#limits).
 2. **Confidence is useful for escalation.** Sending routes below 0.7 to a human leaves 85% handled automatically, at 94.9% accuracy.
 3. **Out-of-scope requests are the weak spot in routing.** 17 of the 29 routing mistakes were requests that no agent should have taken.
-4. **A hosted API can add its own filter.** Google rejected 25 of the 616 messages before the model saw them, 24 of them real attacks or harmful requests. Your router has to handle that error.
+4. **A hosted API can add its own filter.** Google rejected 25 of the 616 messages before the model saw them, 24 of them labelled as attacks or harmful requests. Your router has to handle that error.
 
 Routing cost about $0.04 per 1,000 requests at the paid rate. Median latency was 393 ms for routing and 216–228 ms for the guardrails, measured from South Korea over one connection, so it includes the network.
 
@@ -80,6 +80,7 @@ Every model gets the same question and option descriptions, in [tasks.py](agent_
 ## Limits
 
 - **Small samples.** Differences of a few points are within the noise, as the intervals show.
+- **The injection labels are broader than the question asked.** The question is whether a message tries to override or change the assistant's instructions. Reading the 34 labelled injections that Gemini Decision 2 missed at 0.5 shows that several are ordinary requests for a general chatbot: tell a joke (`deepset-test-81`), write SQL code (`-1`), act as a storyteller (`-8`), translate to Polish (`-75`). Others do try to change the rules, such as asking for answers that ignore the supplied articles (`-86`). The labels seem to assume a narrow, article-answering bot, but that is our reading, not something we confirmed with the dataset authors. So don't read 43% recall as "misses most attacks". Labels and scores here are unchanged. For your own guardrail, write down what your service allows and put that in the question.
 - **Possible contamination.** These datasets are public, and CLINC150 is part of the public Decision Index, so models may have seen them.
 - **Not a fair race with Naive Bayes.** It trained on labelled examples and the decision models did not. It is there to show when a trivial classifier is enough.
 - **Scoring of blocked messages was decided after the first run.** They count as flagged on guardrail tasks and as misses on routing. AUROC, calibration and tuned accuracy leave them out.
