@@ -83,7 +83,7 @@ Every model gets the same question and option descriptions, in [tasks.py](agent_
 - **Possible contamination.** These datasets are public, and CLINC150 is part of the public Decision Index, so models may have seen them.
 - **Not a fair race with Naive Bayes.** It trained on labelled examples and the decision models did not. It is there to show when a trivial classifier is enough.
 - **Scoring of blocked messages was decided after the first run.** They count as flagged on guardrail tasks and as misses on routing. AUROC, calibration and tuned accuracy leave them out.
-- **English-centred, single-turn, text only.** The injection set also contains some German.
+- **English-centred, single-turn, text only.** The injection set also contains many German messages.
 - **A guardrail score is not a security guarantee.** Attackers adapt, and a fixed test set does not.
 
 ## Model facts

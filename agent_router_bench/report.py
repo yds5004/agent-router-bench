@@ -10,6 +10,15 @@ from .metrics import summarize
 from .tasks import TASKS
 
 
+def _rounded(x):
+    """Python 3.12 changed how sum() rounds floats; six decimals are the same on every version."""
+    if isinstance(x, float):
+        return round(x, 6)
+    if isinstance(x, dict):
+        return {k: _rounded(v) for k, v in x.items()}
+    return [_rounded(v) for v in x] if isinstance(x, (list, tuple)) else x
+
+
 def collect(results: Path) -> dict:
     out: dict = {}
     for task in TASKS:
@@ -59,7 +68,7 @@ def markdown(summary: dict) -> str:
 
 
 def write(results: Path) -> str:
-    summary = collect(results)
+    summary = _rounded(collect(results))
     if not summary:
         raise SystemExit(f"no predictions found in {results}")
     md = markdown(summary)
